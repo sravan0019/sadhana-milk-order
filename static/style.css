@@ -1,0 +1,142 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f4f7fb;
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar{
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
+
+.navbar .btn{
+    margin-left:8px;
+}
+
+/* ---------- Main Container ---------- */
+
+.container{
+    width:95%;
+    max-width:750px;
+    margin:35px auto;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.12);
+    padding:30px;
+}
+
+/* ---------- Headings ---------- */
+
+h1{
+    color:#1565c0;
+    font-weight:bold;
+}
+
+h3,
+h4{
+    text-align:center;
+    margin-top:10px;
+}
+
+#date{
+    text-align:center;
+    font-weight:bold;
+    color:#666;
+    margin:15px 0;
+}
+
+/* ---------- Products ---------- */
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.item label{
+    font-size:17px;
+    font-weight:600;
+}
+
+.item input{
+    width:110px;
+    text-align:center;
+}
+
+/* ---------- Save Button ---------- */
+
+#saveBtn{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    padding:12px;
+    border-radius:8px;
+}
+
+/* ---------- Bottom Buttons ---------- */
+
+.bottom-buttons{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:20px;
+}
+
+.bottom-buttons .btn{
+    flex:1;
+}
+
+/* ---------- Tables ---------- */
+
+table{
+    background:#fff;
+}
+
+.table td,
+.table th{
+    vertical-align:middle;
+}
+
+/* ---------- Responsive ---------- */
+
+@media(max-width:768px){
+
+    .item{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .item input{
+        width:100%;
+        margin-top:8px;
+    }
+
+    .bottom-buttons{
+        flex-direction:column;
+    }
+
+    .navbar .btn{
+        margin:4px 0;
+        display:block;
+    }
+
+    .container{
+        width:100%;
+        padding:10px;
+    }
+
+    .card{
+        padding:20px;
+    }
+
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Order</title>
+</head>
+<body>
+
+<h2>Edit Order</h2>
+
+<form method="POST">
+
+    <label>Milk</label><br>
+    <input type="number" name="milk" value="{{ order['milk'] }}"><br><br>
+
+    <label>Curd</label><br>
+    <input type="number" name="curd" value="{{ order['curd'] }}"><br><br>
+
+    <label>Paneer</label><br>
+    <input type="number" name="paneer" value="{{ order['paneer'] }}"><br><br>
+
+    <button type="submit">Update Order</button>
+
+</form>
+
+</body>
+</html>

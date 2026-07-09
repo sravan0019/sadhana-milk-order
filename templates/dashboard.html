@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <style>
+        body{
+            font-family:Arial;
+            background:#f4f4f4;
+            text-align:center;
+            padding:40px;
+        }
+
+        .card{
+            display:inline-block;
+            width:220px;
+            padding:20px;
+            margin:15px;
+            background:white;
+            border-radius:10px;
+            box-shadow:0 0 10px lightgray;
+        }
+
+        h1{
+            color:#0d6efd;
+        }
+
+        h2{
+            font-size:35px;
+            color:#28a745;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<h1>Sadhana Milk Parlour Dashboard</h1>
+
+<div class="card">
+    <h3>🥛 Milk</h3>
+    <h2>{{ milk }}</h2>
+</div>
+
+<div class="card">
+    <h3>🥣 Curd</h3>
+    <h2>{{ curd }}</h2>
+</div>
+
+<div class="card">
+    <h3>🧀 Paneer</h3>
+    <h2>{{ paneer }}</h2>
+</div>
+
+</body>
+</html>
