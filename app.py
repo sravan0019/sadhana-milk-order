@@ -287,25 +287,117 @@ def save():
 def dashboard():
 
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
+    # Total Active Products
     cursor.execute("""
-    SELECT
-        SUM(milk),
-        SUM(curd),
-        SUM(paneer)
-    FROM orders
+        SELECT COUNT(*)
+        FROM products
+        WHERE is_active=1
+    """)
+    total_products = cursor.fetchone()[0]
+
+    # Total Orders
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM orders
+    """)
+    total_orders = cursor.fetchone()[0]
+
+    # Today's Orders
+    today = datetime.now().strftime("%Y-%m-%d")
+
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM orders
+        WHERE date=?
+    """,(today,))
+
+    today_orders = cursor.fetchone()[0]
+
+    # Product Wise Summary
+    cursor.execute("""
+        SELECT
+            p.product_name,
+            p.unit,
+            IFNULL(SUM(oi.quantity),0) AS total_qty
+        FROM products p
+        LEFT JOIN order_items oi
+            ON p.id = oi.product_id
+        WHERE p.is_active=1
+        GROUP BY p.id
+        ORDER BY p.product_name
     """)
 
-    totals = cursor.fetchone()
+    product_summary = cursor.fetchall()
+
+    # Recent Orders
+    cursor.execute("""
+
+        SELECT
+            o.id,
+            o.date,
+            GROUP_CONCAT(
+                p.product_name || ' : ' ||
+                oi.quantity || ' ' ||
+                p.unit,
+                '|'
+            ) AS products
+
+        FROM orders o
+
+        LEFT JOIN order_items oi
+            ON o.id=oi.order_id
+
+        LEFT JOIN products p
+            ON oi.product_id=p.id
+
+        GROUP BY o.id
+
+        ORDER BY o.date DESC
+
+        LIMIT 10
+
+    """)
+
+    rows = cursor.fetchall()
+
+    recent_orders=[]
+
+    for row in rows:
+
+        products=[]
+
+        if row["products"]:
+            products=row["products"].split("|")
+
+        recent_orders.append({
+
+            "id":row["id"],
+
+            "date":row["date"],
+
+            "products":products
+
+        })
 
     conn.close()
 
     return render_template(
+
         "dashboard.html",
-        milk=totals[0] or 0,
-        curd=totals[1] or 0,
-        paneer=totals[2] or 0
+
+        total_products=total_products,
+
+        total_orders=total_orders,
+
+        today_orders=today_orders,
+
+        product_summary=product_summary,
+
+        recent_orders=recent_orders
+
     )
 
 @app.route("/history")
@@ -687,16 +779,52 @@ def add_product():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
-    cursor.execute("""
-        INSERT INTO products(product_name, unit)
-        VALUES(?,?)
-    """, (name, unit))
+    try:
 
-    conn.commit()
-    conn.close()
+        # Check if product already exists
+        cursor.execute("""
+            SELECT id, is_active
+            FROM products
+            WHERE LOWER(product_name)=LOWER(?)
+        """, (name,))
+
+        product = cursor.fetchone()
+
+        if product:
+
+            # If product is active
+            if product[1] == 1:
+                conn.close()
+                return "Product already exists."
+
+            # If product is deleted (inactive), restore it
+            cursor.execute("""
+                UPDATE products
+                SET
+                    unit=?,
+                    is_active=1
+                WHERE id=?
+            """, (unit, product[0]))
+
+            conn.commit()
+            conn.close()
+
+            return redirect("/products")
+
+        # New Product
+        cursor.execute("""
+            INSERT INTO products(product_name, unit)
+            VALUES(?,?)
+        """, (name, unit))
+
+        conn.commit()
+
+    finally:
+
+        conn.close()
 
     return redirect("/products")
-
+    
 @app.route("/edit_product/<int:id>")
 def edit_product(id):
 
@@ -714,18 +842,45 @@ def edit_product(id):
     conn.close()
 
     return render_template(
-        "edit_product.html",
+        "edit_products.html",
         product=product
     )
 
 @app.route("/update_product/<int:id>", methods=["POST"])
 def update_product(id):
 
-    name = request.form["product_name"]
-    unit = request.form["unit"]
+    name = request.form["product_name"].strip()
+    unit = request.form["unit"].strip()
 
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
+
+    # Check if another product already has the same name
+    print("ID:", id)
+    print("Name:", name)
+    print("Unit:", unit)
+
+    cursor.execute("""
+        SELECT id
+        FROM products
+        WHERE LOWER(product_name)=LOWER(?)
+          AND id != ?
+    """, (name, id))
+
+    if cursor.fetchone():
+        conn.close()
+        return "Product name already exists."
+
+        cursor.execute("""
+            SELECT id
+            FROM products
+            WHERE product_name = ?
+            AND id != ?
+            """, (name, id))
+
+        duplicate = cursor.fetchone()
+
+        print("Duplicate:", duplicate)
 
     cursor.execute("""
         UPDATE products
@@ -748,15 +903,13 @@ def delete_product(id):
     cursor.execute("""
         UPDATE products
         SET is_active = 0
-        WHERE id=?
-        """, (id,))
+        WHERE id = ?
+    """, (id,))
 
     conn.commit()
     conn.close()
 
-    return jsonify({
-        "message": "Product Removed Successfully"
-    })
+    return redirect("/products")
 
 @app.route("/get_products")
 def get_products():

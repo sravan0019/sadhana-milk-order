@@ -1,56 +1,485 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Dashboard</title>
 
-    <style>
-        body{
-            font-family:Arial;
-            background:#f4f4f4;
-            text-align:center;
-            padding:40px;
-        }
+<meta charset="UTF-8">
 
-        .card{
-            display:inline-block;
-            width:220px;
-            padding:20px;
-            margin:15px;
-            background:white;
-            border-radius:10px;
-            box-shadow:0 0 10px lightgray;
-        }
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
 
-        h1{
-            color:#0d6efd;
-        }
+<title>Dashboard</title>
 
-        h2{
-            font-size:35px;
-            color:#28a745;
-        }
-    </style>
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
 </head>
 
 <body>
 
-<h1>Sadhana Milk Parlour Dashboard</h1>
+<nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
 
-<div class="card">
-    <h3>🥛 Milk</h3>
-    <h2>{{ milk }}</h2>
+<div class="container">
+
+<a class="navbar-brand fw-bold"
+href="/">
+
+🥛 Sadhana Milk Parlour
+
+</a>
+
+<button class="navbar-toggler"
+type="button"
+data-bs-toggle="collapse"
+data-bs-target="#navbarNav">
+
+<span class="navbar-toggler-icon"></span>
+
+</button>
+
+<div class="collapse navbar-collapse"
+id="navbarNav">
+
+<ul class="navbar-nav ms-auto">
+
+<li class="nav-item">
+
+<a class="nav-link"
+href="/">
+
+🏠 Home
+
+</a>
+
+</li>
+
+<li class="nav-item">
+
+<a class="nav-link"
+href="/history">
+
+📜 History
+
+</a>
+
+</li>
+
+<li class="nav-item">
+
+<a class="nav-link active"
+href="/dashboard">
+
+📊 Dashboard
+
+</a>
+
+</li>
+
+<li class="nav-item">
+
+<a class="nav-link"
+href="/products">
+
+📦 Products
+
+</a>
+
+</li>
+
+</ul>
+
 </div>
 
-<div class="card">
-    <h3>🥣 Curd</h3>
-    <h2>{{ curd }}</h2>
 </div>
 
-<div class="card">
-    <h3>🧀 Paneer</h3>
-    <h2>{{ paneer }}</h2>
+</nav>
+
+<div class="container py-4">
+
+<div class="order-card">
+
+<div class="text-center">
+
+<h2 class="title">
+
+📊 Business Dashboard
+
+</h2>
+
+<p class="subtitle">
+
+Live Product Analytics
+
+</p>
+
 </div>
+
+<hr>
+
+<div class="row g-4">
+
+<div class="col-lg-4">
+
+<div class="dashboard-card">
+
+<i class="fa-solid fa-box fa-3x text-primary mb-3"></i>
+
+<h3>{{ total_products }}</h3>
+
+<p>Total Products</p>
+
+</div>
+
+</div>
+
+<div class="col-lg-4">
+
+<div class="dashboard-card">
+
+<i class="fa-solid fa-file-lines fa-3x text-success mb-3"></i>
+
+<h3>{{ total_orders }}</h3>
+
+<p>Total Orders</p>
+
+</div>
+
+</div>
+
+<div class="col-lg-4">
+
+<div class="dashboard-card">
+
+<i class="fa-solid fa-calendar-day fa-3x text-warning mb-3"></i>
+
+<h3>{{ today_orders }}</h3>
+
+<p>Today's Orders</p>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="card shadow border-0 rounded-4">
+
+<div class="card-header bg-primary text-white">
+
+<h5 class="mb-0">
+
+📦 Product Summary
+
+</h5>
+
+</div>
+
+<div class="card-body">
+
+<div class="table-responsive">
+
+<table class="table table-hover">
+
+<thead>
+
+<tr>
+
+<th>Product</th>
+
+<th>Unit</th>
+
+<th>Total Sold</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+    {% if product_summary %}
+
+    {% for product in product_summary %}
+
+    <tr>
+
+        <td>
+
+            <div class="d-flex align-items-center">
+
+                <div class="product-icon me-3">
+
+                    🥛
+
+                </div>
+
+                <div>
+
+                    <strong>
+
+                        {{ product["product_name"] }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </td>
+
+        <td>
+
+            <span class="badge bg-info text-dark p-2">
+
+                {{ product["unit"] }}
+
+            </span>
+
+        </td>
+
+        <td>
+
+            <span class="badge bg-success p-2 fs-6">
+
+                {{ product["total_qty"] }}
+
+            </span>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+{% else %}
+
+<tr>
+
+    <td colspan="3">
+
+        <div class="text-center py-5">
+
+            <i class="fa-solid fa-box-open"
+               style="font-size:70px;color:#bdbdbd;"></i>
+
+            <h4 class="mt-3 text-secondary">
+
+                No Products Available
+
+            </h4>
+
+        </div>
+
+    </td>
+
+</tr>
+
+{% endif %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="card shadow border-0 rounded-4">
+
+    <div class="card-header bg-success text-white">
+
+        <h5 class="mb-0">
+
+            🕒 Recent Orders
+
+        </h5>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Products</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% if recent_orders %}
+
+                    {% for order in recent_orders %}
+
+                    <tr>
+
+                        <td>
+
+                            <span class="badge bg-primary">
+
+                                {{ order.date }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% for item in order.products %}
+
+                                <span class="badge bg-secondary me-1 mb-1">
+
+                                    {{ item }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="2" class="text-center">
+
+                            No Orders Found
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<hr>
+
+<div class="row g-3 mt-3">
+
+    <div class="col-lg-3 col-md-6">
+
+        <a href="/"
+           class="btn btn-primary w-100">
+
+            <i class="fa-solid fa-house"></i>
+
+            Home
+
+        </a>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <a href="/history"
+           class="btn btn-success w-100">
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+            History
+
+        </a>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <a href="/products"
+           class="btn btn-warning text-white w-100">
+
+            <i class="fa-solid fa-box"></i>
+
+            Products
+
+        </a>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <button
+            class="btn btn-secondary w-100"
+            onclick="location.reload()">
+
+            <i class="fa-solid fa-rotate"></i>
+
+            Refresh
+
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+<footer class="footer mt-5">
+
+    <div class="container">
+
+        <hr>
+
+        <div class="text-center">
+
+            <h6 class="text-primary mb-2">
+
+                🥛 Sadhana Milk Parlour
+
+            </h6>
+
+            <p class="text-muted mb-0">
+
+                Milk Order Management System
+
+            </p>
+
+            <small class="text-muted">
+
+                © 2026 All Rights Reserved
+
+            </small>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
+
 </html>
